@@ -10,8 +10,6 @@
 
 ```bash
 cd /你的路径/auto_run
-python3 -m venv .venv
-source .venv/bin/activate
 python -m pip install -r requirement.txt
 ```
 
@@ -23,20 +21,20 @@ Windows 请在 WSL 里执行以上命令。
 
 ```bash
 # 在工具目录执行；日志与 stdin 都脱离 SSH 终端
-setsid .venv/bin/python -u auto_run.py run > runner.log 2>&1 < /dev/null &
+python -u auto_run.py run > runner.log 2>&1 < /dev/null &
 
 # 随时打开／关闭终端面板
-.venv/bin/python auto_run.py ui
+python auto_run.py ui
 ```
 
 默认自动发现所有 GPU 和 Conda。也可以限制卡号或并发：
 
 ```bash
-setsid .venv/bin/python -u auto_run.py run --devices 0,1 --max-running 2 \
+setsid python -u auto_run.py run --devices 0,1 --max-running 2 \
   > runner.log 2>&1 < /dev/null &
 
 # 只运行 CPU 任务，无需 NVIDIA 驱动
-setsid .venv/bin/python -u auto_run.py run --devices none --max-running 2 \
+setsid python -u auto_run.py run --devices none --max-running 2 \
   > runner.log 2>&1 < /dev/null &
 ```
 
@@ -49,9 +47,9 @@ setsid .venv/bin/python -u auto_run.py run --devices none --max-running 2 \
 SSH 服务器无法可靠检测客户端字体是否有中文字形，因此 locale 只是保守判断依据。如果中文显示成方框，可直接切换英文，无需在服务器上安装字体：
 
 ```bash
-.venv/bin/python auto_run.py --lang en ui
-.venv/bin/python auto_run.py --lang zh ui
-.venv/bin/python auto_run.py --lang en --help
+python auto_run.py --lang en ui
+python auto_run.py --lang zh ui
+python auto_run.py --lang en --help
 
 # 对当前 SSH 会话的后续命令生效；显式 --lang zh/en 优先于它
 export AUTO_RUN_LANG=en
@@ -107,16 +105,16 @@ export AUTO_RUN_LANG=en
 ## 提交与执行规则
 
 ```bash
-.venv/bin/python auto_run.py submit \
+python auto_run.py submit \
   --name exp01 --env torch --gpus 1 --cwd /data/project \
   --command 'python train.py --seed 1'
 
-.venv/bin/python auto_run.py import examples/commands.txt \
+python auto_run.py import examples/commands.txt \
   --env torch --gpus 1 --cwd /data/project
 
-.venv/bin/python auto_run.py list
-.venv/bin/python auto_run.py show 1
-.venv/bin/python auto_run.py cancel 1
+python auto_run.py list
+python auto_run.py show 1
+python auto_run.py cancel 1
 ```
 
 - GPU 默认 `1`；`--gpus 0` 为 CPU 任务，任务中 `CUDA_VISIBLE_DEVICES` 为空。
@@ -149,12 +147,12 @@ python train.py --tag 'trial#3' --seed 3
 
 ```bash
 # 只使用一张 RTX 4090；完整型号以面板或 nvidia-smi 输出为准
-.venv/bin/python auto_run.py submit \
+python auto_run.py submit \
   --gpus 1 --gpu-type 'NVIDIA GeForce RTX 4090' \
   --cwd /data/project --command 'python train.py'
 
 # 整批任务各需两张卡，允许从这两种型号中组合分配
-.venv/bin/python auto_run.py import examples/commands.txt \
+python auto_run.py import examples/commands.txt \
   --gpus 2 --gpu-type 'NVIDIA A100-SXM4-80GB' --gpu-type 'NVIDIA H100 80GB HBM3' \
   --cwd /data/project
 ```
@@ -186,9 +184,9 @@ MobaXterm 等 SSH 客户端的拖选可能被全屏界面的鼠标操作接管�
 希望整个面板都使用客户端原生鼠标选中时，可这样启动：
 
 ```bash
-.venv/bin/python auto_run.py ui --no-mouse
+python auto_run.py ui --no-mouse
 # 也可在普通 SSH 命令行查看参数和日志命令
-.venv/bin/python auto_run.py show 1
+python auto_run.py show 1
 ```
 
 `--no-mouse` 模式下使用 Tab／Shift+Tab 切换控件、方向键移动、空格勾选、回车确认；按钮及目录下拉框改用键盘操作。默认模式仍保留鼠标点击。日志命令会正确引用中文、空格和单引号路径；不要在复制时截掉换行显示的后半段。
@@ -198,10 +196,10 @@ MobaXterm 等 SSH 客户端的拖选可能被全屏界面的鼠标操作接管�
 ### 自动识别 Conda
 
 ```bash
-.venv/bin/python auto_run.py env-list
+python auto_run.py env-list
 
 # 自动发现不成功，或需要选择另一个 Conda 安装时
-.venv/bin/python auto_run.py --conda-exe /你的路径/miniconda3/bin/conda env-list
+python auto_run.py --conda-exe /你的路径/miniconda3/bin/conda env-list
 ```
 
 查找顺序：`--conda-exe` → `CONDA_EXE`／`PATH` → Shell 配置的 Conda 初始化块 → 常见安装目录。支持 `~/envs/miniconda3` 等非默认位置。初始化配置只做文本解析，不执行整个 `.bashrc`。界面环境工具可显示并覆盖选择；使用另一套 Conda 时，建议以相同 `--conda-exe` 重启调度器。
@@ -211,10 +209,10 @@ MobaXterm 等 SSH 客户端的拖选可能被全屏界面的鼠标操作接管�
 支持从 Linux 上直接压缩 `conda/envs/<环境名>/` 得到的 ZIP，环境位于包根目录或套一层文件夹均可：
 
 ```bash
-.venv/bin/python auto_run.py env-import /data/torch.zip --name torch
+python auto_run.py env-import /data/torch.zip --name torch
 
 # 自动识别旧路径失败或有歧义时，明确填写原环境根目录
-.venv/bin/python auto_run.py env-import /data/torch.zip --name torch \
+python auto_run.py env-import /data/torch.zip --name torch \
   --old-prefix /home/olduser/miniconda3/envs/torch
 ```
 
@@ -229,11 +227,11 @@ ZIP 中只支持普通文件、目录和能够明确映射到环境内部的链�
 ### 修复现有环境
 
 ```bash
-.venv/bin/python auto_run.py env-repair --env torch \
+python auto_run.py env-repair --env torch \
   --old-prefix /home/olduser/miniconda3/envs/torch
 
 # 查看维护状态、检查结果所在日志
-.venv/bin/python auto_run.py env-list
+python auto_run.py env-list
 ```
 
 修复前检查该环境没有本工具正在运行的任务；有任务时拒绝。排队后暂停向它派发新任务。修改前的文本、权限或链接备份保存在状态目录的 `backups/env-编号/`。不修复 Conda 的 base 环境。
@@ -278,8 +276,8 @@ kill -SIGTERM <PID>
 自定义目录时，**调度器、面板及命令行必须使用相同目录**。全局参数放在子命令之前：
 
 ```bash
-.venv/bin/python auto_run.py --data-dir /data/my-queue run
-.venv/bin/python auto_run.py --data-dir /data/my-queue ui
+python auto_run.py --data-dir /data/my-queue run
+python auto_run.py --data-dir /data/my-queue ui
 ```
 
 ## 验证
@@ -287,7 +285,7 @@ kill -SIGTERM <PID>
 在仓库目录运行，不需要额外测试框架：
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 ```
 
 包含 JSON 多进程并发提交、批量校验、模拟多卡独占、取消及 SIGTERM 进程组清理、重启、ZIP 路径与链接检查、文本修复备份，以及中英文选择、路径下拉浏览、手动输入、窗口缩放、表单、详情和日志交互测试。
@@ -303,7 +301,7 @@ kill -SIGTERM <PID>
 可选的真实环境搬迁验证脚本会在指定的**全新目录**制作副本，不修改源环境：
 
 ```bash
-.venv/bin/python tests/smoke_wsl.py /tmp/auto-run-smoke-new
+python tests/smoke_wsl.py /tmp/auto-run-smoke-new
 ```
 
 该脚本假设已发现的 Conda base 环境包含可复制的 Python 和 pip，适用于本次验证环境，不是用户日常使用必需步骤。
@@ -311,5 +309,5 @@ kill -SIGTERM <PID>
 只验证本次新增的真实 GPU 型号匹配和 UUID 分配，可运行以下轻量检查；它使用临时队列，不运行训练、不修改 Conda：
 
 ```bash
-.venv/bin/python tests/smoke_gpu.py
+python tests/smoke_gpu.py
 ```
