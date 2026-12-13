@@ -1,0 +1,4 @@
+# 每个有效行生成一个独立任务，共用提交时的环境、GPU 数量和目录。
+python train.py --seed 1
+python train.py --seed 2
+python train.py --seed 3
