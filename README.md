@@ -9,7 +9,7 @@
 将本目录复制到服务器后：
 
 ```bash
-cd /你的路径/auto_run
+cd /你的路径/AutoRunner
 python -m pip install -r requirement.txt
 ```
 
